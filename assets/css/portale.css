@@ -9,6 +9,7 @@
   --sky:#2F7DE1; --light:#6AB0FF; --deep:#0B2350;
   --mono:'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --sans:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mano:'Kalam', 'Comic Sans MS', cursive;
 }
 *{box-sizing:border-box;}
 html{background:var(--bg);}
@@ -57,6 +58,20 @@ body{margin:0; min-height:100vh; font-family:var(--sans); color:var(--text); bac
 .metodica.attiva:hover .metodica-stato svg{transform:translateX(3px);}
 .metodica.attiva .metodica-sigla{-webkit-text-stroke-color:var(--sky);}
 .metodica:not(.attiva) .metodica-sigla{-webkit-text-stroke-color:var(--border2);}
+/* ── app Sketch ── */
+.sketch{display:flex; align-items:center; gap:18px; margin-top:16px; padding:18px 20px;
+  border:1px solid var(--accent-line); border-radius:16px; background:rgba(255,255,255,.86); backdrop-filter:blur(3px);
+  color:var(--text); text-decoration:none; box-shadow:0 20px 40px -32px rgba(15,26,43,.5);
+  animation:entra .6s var(--molla) .32s both; transition:transform .3s var(--molla), box-shadow .3s ease, border-color .2s ease;}
+.sketch:hover{transform:translateY(-4px); border-color:var(--sky); box-shadow:0 26px 50px -30px rgba(30,79,168,.6);}
+.sketch:hover .metodica-stato svg{transform:translateY(2px);}
+.sketch-icona{flex:none; width:64px; height:64px; border-radius:15px; box-shadow:0 10px 24px -14px rgba(10,22,40,.6);}
+.sketch-testo{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.sketch-nome{font-size:19px; font-weight:300; color:var(--ink);}
+.sketch-nome b{font-weight:600; color:var(--accent);}
+.sketch-mano{display:inline-block; font-family:var(--mano); font-weight:700; font-size:25px; line-height:1; color:var(--sky); transform:rotate(-4deg) translateY(1px);}
+.sketch-descr{font-size:13px; line-height:1.55; color:var(--muted);}
+.sketch .metodica-stato{flex:none; align-self:center;}
 .nota{margin:2rem 0 0; text-align:center; font-size:12.5px; color:var(--faint);}
 .piede{position:relative; z-index:1; padding:1rem 1.6rem; text-align:right; color:var(--faint);}
 .copyright{font-size:11px; color:var(--faint); opacity:.85;}
@@ -97,10 +112,11 @@ body{margin:0; min-height:100vh; font-family:var(--sans); color:var(--text); bac
 }
 @media (max-width:520px){
   .metodiche{grid-template-columns:1fr;} .metodica{min-height:0;}
+  .sketch{flex-wrap:wrap;} .sketch .metodica-stato{align-self:flex-start;}
   .pagina{padding-top:2rem;} .firma-colonna:nth-child(n+5){display:none;}
 }
 @media (prefers-reduced-motion: reduce){
-  .firma-colonna, .metodica{animation:none !important;}
+  .firma-colonna, .metodica, .sketch{animation:none !important;}
   .firma-lettera{animation:none !important; stroke-dashoffset:0;}
   .logo-disegna path{animation:none; stroke-dashoffset:0; fill-opacity:1; stroke-opacity:0;}
 }
