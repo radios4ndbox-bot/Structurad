@@ -83,28 +83,40 @@ body{margin:0; min-height:100vh; font-family:var(--sans); color:var(--text); bac
 @keyframes disegna{to{stroke-dashoffset:0;}}
 @keyframes riempi{to{fill-opacity:1; stroke-opacity:0;}}
 
-/* ── sfondo: STRUCTURAD verticale, tratto che percorre le lettere ── */
-.sfondo-firma{position:fixed; inset:0; z-index:0; display:flex; justify-content:space-between; padding:0 2vw;
+/* ── sfondo: gradiente che respira (colori e angolo interpolati con @property) ── */
+@property --cielo-a{syntax:'<angle>'; inherits:false; initial-value:120deg;}
+@property --cielo-c1{syntax:'<color>'; inherits:false; initial-value:#E4EDFB;}
+@property --cielo-c2{syntax:'<color>'; inherits:false; initial-value:#F1F4F9;}
+@property --cielo-c3{syntax:'<color>'; inherits:false; initial-value:#DCE8FA;}
+.sfondo-cielo{position:fixed; inset:-10%; z-index:0; pointer-events:none;
+  --k1:#E4EDFB; --k2:#F1F4F9; --k3:#DCE8FA;
+  --cielo-c1:var(--k1); --cielo-c2:var(--k2); --cielo-c3:var(--k3);
+  background:linear-gradient(var(--cielo-a), var(--cielo-c1) 0%, var(--cielo-c2) 50%, var(--cielo-c3) 100%);
+  animation:cieloDeriva 30s linear infinite;}
+@keyframes cieloDeriva{
+  25%{--cielo-c1:var(--k2); --cielo-c2:var(--k3); --cielo-c3:var(--k1);}
+  50%{--cielo-c1:var(--k3); --cielo-c2:var(--k1); --cielo-c3:var(--k2);}
+  75%{--cielo-c1:var(--k1); --cielo-c2:var(--k3); --cielo-c3:var(--k2);}
+  100%{--cielo-a:480deg; --cielo-c1:var(--k1); --cielo-c2:var(--k2); --cielo-c3:var(--k3);}
+}
+/* grana leggera: toglie le bande del gradiente */
+.sfondo-grana{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
+  background-image:radial-gradient(rgba(255,255,255,.6) .5px, transparent .6px), radial-gradient(rgba(10,22,40,.35) .5px, transparent .6px);
+  background-size:3px 3px, 4px 4px; background-position:0 0, 1px 2px;}
+
+/* ── sfondo: colonne fitte di STRUCTURAD che si accendono e si spengono a scacchiera ── */
+.sfondo-firma{position:fixed; inset:0; z-index:0; display:grid; grid-auto-flow:column;
+  grid-template-columns:repeat(var(--colonne, 24), 1fr); grid-template-rows:repeat(var(--righe, 14), 1fr);
   overflow:hidden; pointer-events:none; user-select:none;
   -webkit-mask-image:radial-gradient(ellipse 85% 90% at 50% 50%, #000 40%, transparent 100%);
           mask-image:radial-gradient(ellipse 85% 90% at 50% 50%, #000 40%, transparent 100%);}
-.firma-colonna{display:flex; flex-direction:column; flex-shrink:0; align-self:flex-start; will-change:transform;}
-.firma-svg{display:block; flex:none; width:clamp(70px, 8.5vw, 140px); height:auto; overflow:visible;}
-.firma-lettera{font-family:var(--mono); font-weight:300; font-size:112px;
-  fill:none; stroke:#1E4FA8; stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round;
-  stroke-dasharray:520; stroke-dashoffset:520; animation:firmaTraccia 7s cubic-bezier(.45,.05,.35,1) infinite;}
-.firma-lettera:nth-child(odd){opacity:.34;}
-.firma-lettera:nth-child(even){opacity:.16;}
-.onda-1{animation-delay:.35s;} .onda-2{animation-delay:.7s;} .onda-3{animation-delay:1.05s;} .onda-4{animation-delay:1.4s;}
-.onda-5{animation-delay:1.75s;} .onda-6{animation-delay:2.1s;} .onda-7{animation-delay:2.45s;} .onda-8{animation-delay:2.8s;} .onda-9{animation-delay:3.15s;}
-.sfasata-1 .firma-lettera{animation-duration:8.2s;} .sfasata-2 .firma-lettera{animation-duration:6.4s;} .sfasata-3 .firma-lettera{animation-duration:9s;}
-@keyframes firmaTraccia{0%{stroke-dashoffset:520;} 45%{stroke-dashoffset:0;} 70%{stroke-dashoffset:0;} 100%{stroke-dashoffset:-520;}}
-.firma-colonna.scende{animation:firmaScende 48s linear infinite;}
-.firma-colonna.sale{animation:firmaSale 48s linear infinite;}
-.firma-colonna.velocita-1{animation-duration:60s;} .firma-colonna.velocita-2{animation-duration:72s;}
-.firma-colonna:nth-child(3n) .firma-lettera{stroke:#2F7DE1;}
-@keyframes firmaScende{from{transform:translate3d(0,-50%,0);} to{transform:translate3d(0,0,0);}}
-@keyframes firmaSale{from{transform:translate3d(0,0,0);} to{transform:translate3d(0,-50%,0);}}
+.firma-lettera{display:grid; place-items:center; font-family:var(--mono); font-weight:300; font-size:26px; line-height:1;
+  color:transparent; -webkit-text-stroke:.8px var(--accent); opacity:.05;
+  animation:firmaRespira 9s ease-in-out infinite both;}
+.firma-lettera.chiara{-webkit-text-stroke-color:var(--sky);}
+.firma-lettera.pari{animation-name:firmaRespiraInversa;}
+@keyframes firmaRespira{0%,100%{opacity:.03;} 50%{opacity:.24;}}
+@keyframes firmaRespiraInversa{0%,100%{opacity:.24;} 50%{opacity:.03;}}
 
 @media (max-width:900px){
   .metodiche{grid-template-columns:repeat(2, minmax(0,1fr));}
@@ -113,10 +125,10 @@ body{margin:0; min-height:100vh; font-family:var(--sans); color:var(--text); bac
 @media (max-width:520px){
   .metodiche{grid-template-columns:1fr;} .metodica{min-height:0;}
   .sketch{flex-wrap:wrap;} .sketch .metodica-stato{align-self:flex-start;}
-  .pagina{padding-top:2rem;} .firma-colonna:nth-child(n+5){display:none;}
+  .pagina{padding-top:2rem;} .firma-lettera{font-size:20px;}
 }
 @media (prefers-reduced-motion: reduce){
-  .firma-colonna, .metodica, .sketch{animation:none !important;}
-  .firma-lettera{animation:none !important; stroke-dashoffset:0;}
+  .sfondo-cielo, .metodica, .sketch{animation:none !important;}
+  .firma-lettera{animation:none !important; opacity:.14;}
   .logo-disegna path{animation:none; stroke-dashoffset:0; fill-opacity:1; stroke-opacity:0;}
 }

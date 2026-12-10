@@ -23,36 +23,37 @@
     })
     .catch(() => {});
 
-  // sfondo: colonne di lettere solo contorno, tracciate e cancellate da un tratto sottile
-  const NS = 'http://www.w3.org/2000/svg';
+  // sfondo: griglia fitta di colonne «STRUCTURAD» (alternate al contrario); ogni lettera
+  // si accende e si spegne con una dissolvenza lenta, a scacchiera rispetto alle vicine
   const PAROLA = 'STRUCTURAD';
-  const INVERSA = PAROLA.split('').reverse().join('');
-  const PASSO = 118;
-  const svgColonna = (parola) => {
-    const lettere = (parola + parola + parola).split('');
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 100 ${lettere.length * PASSO}`);
-    svg.setAttribute('class', 'firma-svg');
-    lettere.forEach((c, k) => {
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', '50');
-      t.setAttribute('y', String((k + 1) * PASSO - 24));
-      t.setAttribute('text-anchor', 'middle');
-      t.setAttribute('class', `firma-lettera onda-${k % 10}`);
-      t.textContent = c;
-      svg.appendChild(t);
-    });
-    return svg;
+  const LARGHEZZA = () => (window.innerWidth <= 520 ? 36 : 50);   // px per colonna
+  const ALTEZZA = () => (window.innerWidth <= 520 ? 28 : 34);     // px per riga
+  const riempi = (box) => {
+    const colonne = Math.max(6, Math.ceil(window.innerWidth / LARGHEZZA()));
+    const righe = Math.max(8, Math.ceil(window.innerHeight / ALTEZZA()));
+    if (box.dataset.misura === `${colonne}x${righe}`) return;
+    box.dataset.misura = `${colonne}x${righe}`;
+    box.style.setProperty('--colonne', colonne);
+    box.style.setProperty('--righe', righe);
+    const frammento = document.createDocumentFragment();
+    for (let c = 0; c < colonne; c++) {
+      const parola = c % 2 ? PAROLA.split('').reverse().join('') : PAROLA;
+      const inizio = (c * 3) % PAROLA.length;            // colonne sfalsate: le parole non si allineano
+      for (let r = 0; r < righe; r++) {
+        const s = document.createElement('span');
+        s.className = `firma-lettera${(c + r) % 2 ? ' pari' : ''}${c % 3 === 2 ? ' chiara' : ''}`;
+        s.textContent = parola[(inizio + r) % PAROLA.length];
+        // ritardo e durata un po' diversi per lettera: il respiro non è mai sincrono
+        s.style.animationDelay = `${-(Math.random() * 9).toFixed(2)}s`;
+        s.style.animationDuration = `${(8 + Math.random() * 4).toFixed(2)}s`;
+        frammento.appendChild(s);
+      }
+    }
+    box.replaceChildren(frammento);
   };
   document.querySelectorAll('[data-sfondo-firma]').forEach((box) => {
-    const colonne = [];
-    for (let i = 0; i < 8; i++) {
-      const col = document.createElement('div');
-      col.className = `firma-colonna ${i % 2 ? 'sale' : 'scende'} velocita-${i % 3} sfasata-${i % 4}`;
-      const parola = i % 2 ? INVERSA : PAROLA;
-      col.append(svgColonna(parola), svgColonna(parola));
-      colonne.push(col);
-    }
-    box.replaceChildren(...colonne);
+    riempi(box);
+    let attesa = 0;
+    window.addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => riempi(box), 200); });
   });
 }());
